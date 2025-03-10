@@ -95,7 +95,7 @@ pane.addBinding(soundProperty, "volume", {
 // Prelaod du son à jouer
 function preload() {
   soundFormats("mp3", "ogg");
-  sound = loadSound("assets/audio/tvoff.mp3");
+  sound = loadSound("assets/audio/ouiouihard.mp3");
 }
 
 
