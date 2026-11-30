@@ -78,31 +78,20 @@ pane.addBinding(soundProperty, "volume", {
   max: 2
 });
 
-// pane.addBinding(soundProperty, "sounds", {
-//   label: "Sound choice",
-//   options: {
-//     tvoff: "assets/audio/tvoff.mp3",
-//     GNX: "assets/audio/GNX.mp3",
-//     caca: "assets/audio/caca.mp3",
-//     ouioui: "assets/audio/ouiouihard"
-//   }
-// }).on("change", () => {
-//   preload();
-//   redraw();
-// })
-
 
 // Prelaod du son à jouer
 function preload() {
   soundFormats("mp3", "ogg");
-  sound = loadSound("assets/audio/ouiouihard.mp3");
+  sound = loadSound("assets/audio/gnx.mp3");
 }
 
 
 // Initialisation du script
 function setup() {
   // randomSeed(99);
-  createCanvas(windowWidth, windowHeight, WEBGL);
+  if (!mainCam) {
+    createCanvas(windowWidth, windowHeight, WEBGL);
+  }
 
   elements = [];
 
@@ -111,19 +100,21 @@ function setup() {
     let y = random(-height * 0.5, height * 0.5);
     let z = random(-300, 300);
     let size = random(elementProperty.size_min, elementProperty.size_max + 1);
-    let col = random(elementProperty.colors);
+    let col = elementProperty.colors ? random(elementProperty.colors) : 255;
 
-    elements.push({col, size, x, y, z});
+    elements.push({ col, size, x, y, z });
   }
 
-  
-  // Initialisation des cameras
-  mainCam = createCamera();
-  lerpCam = createCamera();
-  setCamera(mainCam);
-  mainCam.setPosition(0, 0, 800);
 
-  fft = new p5.FFT();
+  if (!mainCam) {
+    // Initialisation des cameras
+    mainCam = createCamera();
+    lerpCam = createCamera();
+    setCamera(mainCam);
+    mainCam.setPosition(0, 0, 800);
+
+    fft = new p5.FFT();
+  }
 }
 
 
@@ -137,11 +128,9 @@ function draw() {
   let mid = map(fft.getEnergy("mid"), 0, 255, 1, 2.5);     // 140Hz - 4000Hz
   let treble = map(fft.getEnergy("treble"), 0, 255, 1, 1.5); // 4000Hz - 20000Hz
 
-  console.log(`Bass: ${bass}, Mid: ${mid}, Treble: ${treble}`);
-
   // noCursor();
 
-  smooth(); 
+  smooth();
   ortho()
   background(25);
   noStroke();
@@ -167,13 +156,13 @@ function draw() {
 
     mainCam.setPosition(lerpX, lerpY, lerpZ);
   }
-  
+
   for (let element of elements) {
     push();
     fill(element.col);
 
     translate(element.x, element.y, element.z); // Place les cube
-    
+
 
     let scaleFactor;
     if (element.z < -100) {
@@ -191,7 +180,8 @@ function draw() {
 }
 
 function keyPressed() {
-  if (keyCode === 32 && state === false) {
+  if (keyCode === 32 && (state === false || !sound.isPlaying())) {
+    userStartAudio();
     sound.play();
     state = true;
   } else if (keyCode === 32) {
